@@ -25,3 +25,11 @@ export const loadPhotos = (): Photo[] =>
     .sort((a, b) => a.name.localeCompare(b.name))
 
 export const photoNames = (): string[] => Object.keys(modules).map(baseName).filter(isPhotoFile)
+
+// 從 srcset 取指定寬度的 URL，找不到就用 fallback img
+export const srcAtWidth = (p: Photo, w: number): string =>
+  p.picture.sources.webp
+    ?.split(',')
+    .map((s) => s.trim())
+    .find((s) => s.endsWith(` ${w}w`))
+    ?.split(' ')[0] ?? p.picture.img.src

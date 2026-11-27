@@ -2,7 +2,10 @@ import cats from './content/cats.json'
 import diary from './content/diary.json'
 import milestones from './content/milestones.json'
 import { validateContent } from './lib/content'
-import { photoNames } from './lib/photos'
+import { loadPhotos, photoNames } from './lib/photos'
+import { Hero } from './sections/Hero'
+
+const photos = loadPhotos()
 
 export function ContentErrorBanner({ errors }: { errors: string[] }) {
   return (
@@ -22,8 +25,8 @@ export default function App() {
   if (!result.ok) return <ContentErrorBanner errors={result.errors} />
   return (
     <main>
-      <h1>呱呱 &amp; 糕糕的日常</h1>
-      {['開場', '照片牆', '日記', '里程碑'].map((s) => (
+      <Hero cats={result.cats} photos={photos} />
+      {['照片牆', '日記', '里程碑'].map((s) => (
         <section key={s}>{s}</section>
       ))}
     </main>
