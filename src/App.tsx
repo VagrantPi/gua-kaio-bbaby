@@ -2,9 +2,7 @@ import cats from './content/cats.json'
 import diary from './content/diary.json'
 import milestones from './content/milestones.json'
 import { validateContent } from './lib/content'
-
-// Task 2 以 photoNames() 取代
-const photoNames = Object.keys(import.meta.glob('/assets/*')).map((p) => p.split('/').pop()!)
+import { photoNames } from './lib/photos'
 
 export function ContentErrorBanner({ errors }: { errors: string[] }) {
   return (
@@ -20,7 +18,7 @@ export function ContentErrorBanner({ errors }: { errors: string[] }) {
 }
 
 export default function App() {
-  const result = validateContent({ cats, diary, milestones }, photoNames)
+  const result = validateContent({ cats, diary, milestones }, photoNames())
   if (!result.ok) return <ContentErrorBanner errors={result.errors} />
   return (
     <main>
