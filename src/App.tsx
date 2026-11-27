@@ -4,6 +4,9 @@ import milestones from './content/milestones.json'
 import { validateContent } from './lib/content'
 import { loadPhotos, photoNames } from './lib/photos'
 import { Hero } from './sections/Hero'
+import { MeetUs } from './sections/MeetUs'
+import { Diary } from './sections/Diary'
+import { Milestones } from './sections/Milestones'
 
 const photos = loadPhotos()
 
@@ -26,9 +29,10 @@ export default function App() {
   return (
     <main>
       <Hero cats={result.cats} photos={photos} />
-      {['照片牆', '日記', '里程碑'].map((s) => (
-        <section key={s}>{s}</section>
-      ))}
+      <MeetUs cats={result.cats} />
+      <section>照片牆</section>
+      <Diary entries={result.diary} photos={photos} cats={result.cats} />
+      <Milestones items={result.milestones} cats={result.cats} />
     </main>
   )
 }
