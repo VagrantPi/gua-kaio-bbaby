@@ -1,0 +1,16 @@
+:root {
+  --pink: #ff8fb1;
+  --mint: #7fd8be;
+  --cream: #ffe38a;
+  --sky: #8ec5ff;
+  --lavender: #c3a6ff;
+  --bg: #fff8f0;
+  --font: 'Zen Maru Gothic', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #fff8f0;
+  color: #3a3a3a;
+  font-family: var(--font);
+}
