@@ -19,6 +19,10 @@ describe('sections', () => {
     const { container } = render(<MeetUs cats={cats} />)
     for (const t of ['呱呱', '賓士貓', '糕糕', '白色英國短毛貓']) expect(container).toHaveTextContent(t)
     for (const t of ['生日', '體重', '個性']) expect(container).not.toHaveTextContent(t)
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      expect.stringContaining('呱呱'),
+      expect.stringContaining('糕糕'),
+    ])
   })
 
   it('Diary 空狀態', () => {

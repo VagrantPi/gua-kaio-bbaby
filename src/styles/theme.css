@@ -5,12 +5,19 @@
   --sky: #8ec5ff;
   --lavender: #c3a6ff;
   --bg: #fff8f0;
+  /* 文字用的深色版（在白／淺色底上對比 ≥ 4.5:1） */
+  --pink-deep: #c2255c;
+  --mint-deep: #1d7a5f;
+  --sky-deep: #2563b0;
+  --lavender-deep: #6a3fc4;
+  --ink: #3a3a3a;
+  --ink-soft: #5e4e63;
   --font: 'Zen Maru Gothic', system-ui, sans-serif;
 }
 
 body {
   margin: 0;
-  background: #fff8f0;
-  color: #3a3a3a;
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font);
 }

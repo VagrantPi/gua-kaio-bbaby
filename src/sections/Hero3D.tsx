@@ -87,9 +87,11 @@ function layout(photos: Photo[], vw: number, vh: number) {
   return { pos, fit: Math.min(1, (vw * 0.92) / (maxW + 0.6), (vh * 0.66) / (CARD_H * 2)) }
 }
 
-function Scene({ photos }: { photos: Photo[] }) {
+function Scene({ photos, onReady }: { photos: Photo[]; onReady: (ready: boolean) => void }) {
   const group = useRef<Group>(null)
   const { viewport } = useThree()
+  // Scene 只在貼圖都載入（Suspense 解除）後才掛上，此時通知外層把 2D 版撤掉
+  useEffect(() => onReady(true), [onReady])
   const { pos, fit } = layout(photos, viewport.width, viewport.height)
   useFrame(({ pointer }) => {
     const g = group.current
@@ -110,7 +112,7 @@ function Scene({ photos }: { photos: Photo[] }) {
   )
 }
 
-export default function Hero3D({ photos }: { photos: Photo[] }) {
+export default function Hero3D({ photos, onReady }: { photos: Photo[]; onReady: (ready: boolean) => void }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(true)
   // 開場捲出視窗後停止渲染，省 GPU
@@ -126,7 +128,7 @@ export default function Hero3D({ photos }: { photos: Photo[] }) {
         <directionalLight position={[3, 4, 5]} intensity={1.6} />
         <directionalLight position={[-4, -2, 2]} intensity={0.5} color={LAVENDER} />
         <Suspense fallback={null}>
-          <Scene photos={photos} />
+          <Scene photos={photos} onReady={onReady} />
         </Suspense>
       </Canvas>
     </div>

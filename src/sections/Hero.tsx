@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useRef, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap, SplitText } from '../lib/gsap'
 import { useMotionTier } from '../hooks/useMotionTier'
@@ -16,14 +16,14 @@ function pickHeroPhotos(photos: Photo[]): Photo[] {
   return picked.every(Boolean) ? (picked as Photo[]) : photos.slice(0, 2)
 }
 
-// 3D 載入失敗或 WebGL 建立失敗時退回 2D，不讓整頁白屏
-class Fallback2D extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+// 3D 載入失敗或 WebGL 建立失敗時什麼都不畫，底下的 2D 版會一直留著，不讓整頁白屏
+class Catch3D extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
   }
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children
+    return this.state.failed ? null : this.props.children
   }
 }
 
@@ -32,6 +32,7 @@ export function Hero({ cats, photos }: { cats: Cat[]; photos: Photo[] }) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const heroPhotos = pickHeroPhotos(photos)
   const [a, b] = cats
+  const [ready3d, setReady3d] = useState(false)
 
   useGSAP(
     () => {
@@ -61,14 +62,14 @@ export function Hero({ cats, photos }: { cats: Cat[]; photos: Photo[] }) {
 
   return (
     <section className={`hero hero--${tier}`} aria-label="開場">
-      {tier === 'full' ? (
-        <Fallback2D fallback={flat}>
-          <Suspense fallback={flat}>
-            <Hero3D photos={heroPhotos} />
+      {/* 3D 的照片貼圖載好之前先顯示 2D 版，避免手機上空白好幾秒 */}
+      {(tier !== 'full' || !ready3d) && flat}
+      {tier === 'full' && (
+        <Catch3D>
+          <Suspense fallback={null}>
+            <Hero3D photos={heroPhotos} onReady={setReady3d} />
           </Suspense>
-        </Fallback2D>
-      ) : (
-        flat
+        </Catch3D>
       )}
       <div className="hero-overlay">
         <h1 className="hero-title" ref={titleRef}>
