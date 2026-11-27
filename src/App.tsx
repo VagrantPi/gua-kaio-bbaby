@@ -7,6 +7,10 @@ import { Hero } from './sections/Hero'
 import { MeetUs } from './sections/MeetUs'
 import { Diary } from './sections/Diary'
 import { Milestones } from './sections/Milestones'
+import { PhotoWall } from './sections/PhotoWall'
+import { MorphIcon } from './effects/MorphIcon'
+import { useMotionTier } from './hooks/useMotionTier'
+import { useLenis } from './hooks/useLenis'
 
 const photos = loadPhotos()
 
@@ -24,14 +28,19 @@ export function ContentErrorBanner({ errors }: { errors: string[] }) {
 }
 
 export default function App() {
+  const tier = useMotionTier()
+  useLenis(tier !== 'reduced')
   const result = validateContent({ cats, diary, milestones }, photoNames())
   if (!result.ok) return <ContentErrorBanner errors={result.errors} />
   return (
     <main>
       <Hero cats={result.cats} photos={photos} />
       <MeetUs cats={result.cats} />
-      <section>照片牆</section>
+      <MorphIcon />
+      <PhotoWall photos={photos} />
+      <MorphIcon />
       <Diary entries={result.diary} photos={photos} cats={result.cats} />
+      <MorphIcon />
       <Milestones items={result.milestones} cats={result.cats} />
     </main>
   )

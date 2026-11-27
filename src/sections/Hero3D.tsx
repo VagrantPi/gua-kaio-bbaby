@@ -1,4 +1,4 @@
-import { Suspense, useRef } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Float, Image, RoundedBox } from '@react-three/drei'
 import { MathUtils, type Group } from 'three'
@@ -111,9 +111,17 @@ function Scene({ photos }: { photos: Photo[] }) {
 }
 
 export default function Hero3D({ photos }: { photos: Photo[] }) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(true)
+  // 開場捲出視窗後停止渲染，省 GPU
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting))
+    io.observe(wrapRef.current!)
+    return () => io.disconnect()
+  }, [])
   return (
-    <div className="hero3d">
-      <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 6.5], fov: 45 }} gl={{ alpha: true, antialias: true }}>
+    <div className="hero3d" ref={wrapRef}>
+      <Canvas frameloop={visible ? 'always' : 'never'} dpr={[1, 2]} camera={{ position: [0, 0, 6.5], fov: 45 }} gl={{ alpha: true, antialias: true }}>
         <ambientLight intensity={1.1} />
         <directionalLight position={[3, 4, 5]} intensity={1.6} />
         <directionalLight position={[-4, -2, 2]} intensity={0.5} color={LAVENDER} />

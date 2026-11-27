@@ -50,3 +50,21 @@
   .empty-paw { animation: none; }
   .flip-inner { transition: none; }
 }
+
+.photo-wall { max-width: 1080px; overflow-x: clip; } /* 飛入前的位移不撐出橫向捲動 */
+.wall { columns: 3 220px; column-gap: 1rem; }
+.wall-item {
+  display: block; width: 100%; margin: 0 0 1rem; padding: 6px; border: 0; border-radius: 20px;
+  background: #fff; cursor: zoom-in; break-inside: avoid;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--pink) 30%, transparent);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.wall-item:nth-child(4n + 2) { box-shadow: 0 6px 18px color-mix(in srgb, var(--sky) 45%, transparent); }
+.wall-item:nth-child(4n + 3) { box-shadow: 0 6px 18px color-mix(in srgb, var(--mint) 45%, transparent); }
+.wall-item:nth-child(4n) { box-shadow: 0 6px 18px color-mix(in srgb, var(--lavender) 45%, transparent); }
+.wall-item:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+@media (hover: hover) { .wall-item:hover { transform: translateY(-4px) rotate(-1deg); } }
+.wall-item img { display: block; width: 100%; height: auto; border-radius: 15px; background: color-mix(in srgb, var(--cream) 35%, #fff); }
+.wall--reduced .wall-item { animation: reveal-fade 0.6s both; transition: none; }
+.wall-sentinel { height: 1px; }
+@media (max-width: 560px) { .wall { columns: 2; column-gap: 0.6rem; } .wall-item { margin-bottom: 0.6rem; padding: 4px; border-radius: 16px; } }

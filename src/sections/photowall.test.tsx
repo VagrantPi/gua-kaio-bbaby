@@ -1,0 +1,116 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PhotoWall } from './PhotoWall'
+import { burstConfetti } from '../effects/Confetti'
+import { loadPhotos, type Photo } from '../lib/photos'
+
+vi.mock('../hooks/useMotionTier', () => ({ useMotionTier: () => 'full' }))
+
+const photo = (i: number): Photo => ({
+  name: `p${i}.jpg`,
+  picture: {
+    sources: { webp: `/p${i}-480.webp 480w, /p${i}-960.webp 960w, /p${i}-1600.webp 1600w` },
+    img: { src: `/p${i}.jpg`, w: 4, h: 3 },
+  },
+})
+const many = Array.from({ length: 25 }, (_, i) => photo(i))
+
+// 換掉 setup 的空 IntersectionObserver，抓 callback 來手動觸發
+let ioCallback: IntersectionObserverCallback | undefined
+const OriginalIO = globalThis.IntersectionObserver
+beforeEach(() => {
+  ioCallback = undefined
+  globalThis.IntersectionObserver = class {
+    constructor(cb: IntersectionObserverCallback) {
+      ioCallback = cb
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return []
+    }
+  } as unknown as typeof IntersectionObserver
+})
+afterEach(() => {
+  cleanup()
+  globalThis.IntersectionObserver = OriginalIO
+  vi.useRealTimers()
+  document.querySelectorAll('.confetti').forEach((n) => n.remove())
+})
+
+const fireSentinel = () =>
+  act(() => ioCallback?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver))
+
+describe('PhotoWall', () => {
+  it('真實 assets：10 張照片、10 個 img，無說明文字', () => {
+    const photos = loadPhotos()
+    // 每張都要經 imagetools 轉成 picture（大寫 .JPG 曾漏掉，變成字串 URL）
+    for (const p of photos) expect(p.picture.sources.webp).toContain('480w')
+    expect(photos).toHaveLength(10)
+    const { container } = render(<PhotoWall photos={photos} />)
+    const imgs = container.querySelectorAll('.wall img')
+    expect(imgs).toHaveLength(10)
+    expect(container.querySelector('figcaption')).toBeNull()
+    for (const img of imgs) {
+      expect(img).toHaveAttribute('loading', 'lazy')
+      expect(Number(img.getAttribute('width'))).toBeGreaterThan(0)
+      expect(Number(img.getAttribute('height'))).toBeGreaterThan(0)
+    }
+  })
+
+  it('每批 20 張，sentinel 進入視窗才載入下一批', () => {
+    const { container } = render(<PhotoWall photos={many} />)
+    expect(container.querySelectorAll('.wall img')).toHaveLength(20)
+    expect(container.querySelector('source')?.getAttribute('srcset')).toContain('480w')
+    fireSentinel()
+    expect(container.querySelectorAll('.wall img')).toHaveLength(25)
+  })
+})
+
+describe('Lightbox', () => {
+  it('點照片開啟對話框、焦點移入，Esc 關閉並還原焦點', () => {
+    render(<PhotoWall photos={many.slice(0, 3)} />)
+    const thumb = screen.getAllByRole('button', { name: /放大第/ })[1]
+    thumb.focus()
+    fireEvent.click(thumb)
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(dialog.querySelector('img')).toHaveAttribute('src', '/p1-1600.webp')
+    expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    expect(document.documentElement.style.overflow).toBe('hidden')
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(thumb)
+    expect(document.documentElement.style.overflow).toBe('')
+  })
+
+  it('點背景關閉，點圖片不關閉', () => {
+    render(<PhotoWall photos={many.slice(0, 1)} />)
+    fireEvent.click(screen.getByRole('button', { name: /放大第/ }))
+    fireEvent.click(screen.getByRole('dialog').querySelector('img')!)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('dialog'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('burstConfetti', () => {
+  it('加入約 30 顆粒子，1.5 秒後移除', () => {
+    vi.useFakeTimers()
+    burstConfetti(100, 100)
+    const bits = document.body.querySelectorAll('.confetti > *')
+    expect(bits.length).toBeGreaterThanOrEqual(25)
+    expect(bits.length).toBeLessThanOrEqual(35)
+    vi.advanceTimersByTime(1600)
+    expect(document.body.querySelector('.confetti')).toBeNull()
+  })
+
+  it('prefers-reduced-motion 時不噴', () => {
+    const original = window.matchMedia
+    window.matchMedia = (q: string) => ({ ...original(q), matches: q.includes('reduce') })
+    burstConfetti(100, 100)
+    window.matchMedia = original
+    expect(document.body.querySelector('.confetti')).toBeNull()
+  })
+})

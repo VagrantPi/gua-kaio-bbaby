@@ -1,0 +1,7 @@
+.confetti { position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; }
+.confetti-dot, .confetti-heart { position: absolute; translate: -50% -50%; }
+.confetti-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset -2px -2px 0 rgb(0 0 0 / 0.08); }
+.confetti-heart { font-size: 20px; line-height: 1; text-shadow: 0 1px 0 #fff; }
+
+.morph-divider { display: flex; justify-content: center; padding: 1rem 0; }
+.morph-icon { width: 72px; height: 72px; overflow: visible; filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.06)); }
