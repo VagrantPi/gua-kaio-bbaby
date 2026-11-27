@@ -1,4 +1,5 @@
 import { EmptyState } from '../components/EmptyState'
+import { burstConfetti } from '../effects/Confetti'
 import { useReveal } from '../hooks/useReveal'
 import type { Cat, DiaryEntry } from '../lib/content'
 import { srcAtWidth, type Photo } from '../lib/photos'
@@ -25,7 +26,20 @@ export function Diary({ entries, photos, cats }: { entries: DiaryEntry[]; photos
                     <b key={id}>{nameOf(id)}</b>
                   ))}
                 </span>
-                {photo && <img src={srcAtWidth(photo, 480)} alt="" loading="lazy" />}
+                {photo && (
+                  <img
+                    src={srcAtWidth(photo, 480)}
+                    width={photo.picture.img.w}
+                    height={photo.picture.img.h}
+                    alt=""
+                    loading="lazy"
+                    onClick={(ev) => {
+                      if (tier === 'reduced') return
+                      const r = ev.currentTarget.getBoundingClientRect()
+                      burstConfetti(r.left + r.width / 2, r.top + r.height / 2)
+                    }}
+                  />
+                )}
                 <p className="diary-text">{e.text}</p>
               </li>
             )

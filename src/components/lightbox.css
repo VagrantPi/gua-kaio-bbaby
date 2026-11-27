@@ -21,4 +21,5 @@
   box-shadow: 0 4px 0 var(--pink); cursor: pointer;
 }
 .lightbox-close:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
-.lightbox--reduced { animation: reveal-fade 0.3s both; }
+.lightbox--reduced { animation: lightbox-fade 0.3s both; }
+@keyframes lightbox-fade { from { opacity: 0; } }

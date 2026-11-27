@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Hero } from './Hero'
+import { __resetMotionTierCache } from '../hooks/useMotionTier'
 import type { Photo } from '../lib/photos'
 
 const photo = (name: string): Photo => ({
@@ -14,6 +15,7 @@ const cats = [
 ]
 const original = window.matchMedia
 afterEach(() => {
+  __resetMotionTierCache()
   window.matchMedia = original
 })
 

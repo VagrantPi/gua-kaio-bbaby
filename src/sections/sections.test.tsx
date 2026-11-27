@@ -4,6 +4,7 @@ import { gsap } from '../lib/gsap'
 import { MeetUs } from './MeetUs'
 import { Diary } from './Diary'
 import { Milestones } from './Milestones'
+import * as Confetti from '../effects/Confetti'
 
 vi.mock('../hooks/useMotionTier', () => ({ useMotionTier: () => 'full' }))
 
@@ -81,5 +82,19 @@ describe('sections', () => {
     )
     expect(from).toHaveBeenCalledTimes(1)
     from.mockRestore()
+  })
+
+  it('點日記照片會噴彩帶', () => {
+    const burst = vi.spyOn(Confetti, 'burstConfetti').mockImplementation(() => {})
+    const photo = { name: 'a.jpg', picture: { sources: {}, img: { src: '/a.jpg', w: 4, h: 3 } } }
+    const { container } = render(
+      <Diary entries={[{ date: '2026-11-28', catIds: ['gaogao'], text: '測試', photo: 'a.jpg' }]} photos={[photo]} cats={cats} />,
+    )
+    const img = container.querySelector('.timeline-item img')!
+    expect(img).toHaveAttribute('width', '4')
+    expect(img).toHaveAttribute('height', '3')
+    fireEvent.click(img)
+    expect(burst).toHaveBeenCalledTimes(1)
+    burst.mockRestore()
   })
 })

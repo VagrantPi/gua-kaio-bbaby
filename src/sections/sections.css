@@ -174,7 +174,7 @@
 .wall-item:nth-child(5n + 4) { --c: var(--cream); rotate: 1.6deg; }
 .wall-item:nth-child(5n) { --c: var(--lavender); rotate: -1deg; }
 .wall-item:focus-visible { outline: 4px solid var(--sky-deep); outline-offset: 3px; }
-@media (hover: hover) { .wall-item:hover { translate: 0 -5px; rotate: 0deg; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .wall:not(.wall--reduced) .wall-item:hover { translate: 0 -5px; rotate: 0deg; } }
 .wall-item img { display: block; width: 100%; height: auto; border-radius: 15px; background: color-mix(in srgb, var(--cream) 35%, #fff); }
 .wall--reduced .wall-item { animation: reveal-fade 0.6s both; transition: none; }
 .wall-sentinel { height: 1px; }
