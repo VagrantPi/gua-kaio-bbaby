@@ -1,8 +1,11 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { gsap } from '../lib/gsap'
 import { MeetUs } from './MeetUs'
 import { Diary } from './Diary'
 import { Milestones } from './Milestones'
+
+vi.mock('../hooks/useMotionTier', () => ({ useMotionTier: () => 'full' }))
 
 const cats = [
   { id: 'guagua' as const, name: '呱呱', look: '賓士貓', color: '#333' },
@@ -51,5 +54,28 @@ describe('sections', () => {
     render(<Milestones items={[{ date: '2026-02-02', catId: 'guagua', title: '第一次', emoji: '🎉' }]} cats={cats} />)
     expect(screen.getByText('第一次')).toBeInTheDocument()
     expect(screen.getByText('呱呱')).toBeInTheDocument()
+  })
+
+  it('點擊卡片切換翻面（觸控可用）', () => {
+    const { container } = render(<MeetUs cats={cats} />)
+    const btn = container.querySelector('button.flip')!
+    expect(btn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(btn)
+    expect(btn).toHaveAttribute('aria-pressed', 'true')
+    expect(btn).toHaveClass('is-flipped')
+    fireEvent.click(btn)
+    expect(btn).not.toHaveClass('is-flipped')
+  })
+
+  it('空的區塊不會去動別區的 .reveal', () => {
+    const from = vi.spyOn(gsap, 'from')
+    render(
+      <>
+        <Diary entries={[{ date: '2026-11-28', catIds: ['gaogao'], text: '測試' }]} photos={[]} cats={cats} />
+        <Milestones items={[]} cats={cats} />
+      </>,
+    )
+    expect(from).toHaveBeenCalledTimes(1)
+    from.mockRestore()
   })
 })

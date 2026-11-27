@@ -15,10 +15,10 @@ export function Diary({ entries, photos, cats }: { entries: DiaryEntry[]; photos
         <EmptyState title="還沒有日記" hint="在 src/content/diary.json 新增一筆，格式請看 src/content/README.md" />
       ) : (
         <ol className={`timeline timeline--${tier}`} ref={ref}>
-          {sorted.map((e) => {
+          {sorted.map((e, i) => {
             const photo = e.photo ? photos.find((p) => p.name === e.photo) : undefined
             return (
-              <li key={`${e.date}-${e.text}`} className="timeline-item reveal">
+              <li key={`${e.date}-${i}`} className="timeline-item reveal">
                 <time dateTime={e.date}>{e.date}</time>
                 <span className="timeline-cats">
                   {e.catIds.map((id) => (

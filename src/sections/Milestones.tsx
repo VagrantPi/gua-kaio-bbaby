@@ -14,8 +14,8 @@ export function Milestones({ items, cats }: { items: Milestone[]; cats: Cat[] })
         <EmptyState title="還沒有里程碑" hint="在 src/content/milestones.json 新增一筆，格式請看 src/content/README.md" />
       ) : (
         <ul className={`milestone-list timeline--${tier}`} ref={ref}>
-          {sorted.map((m) => (
-            <li key={`${m.date}-${m.title}`} className="milestone reveal">
+          {sorted.map((m, i) => (
+            <li key={`${m.date}-${i}`} className="milestone reveal">
               <span className="milestone-emoji" aria-hidden="true">{m.emoji}</span>
               <div>
                 <strong>{m.title}</strong>

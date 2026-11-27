@@ -2,9 +2,11 @@
 .section-title { text-align: center; font-size: clamp(1.6rem, 5vw, 2.4rem); margin: 0 0 2rem; }
 
 .meet-cards { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; }
-.flip { width: min(260px, 100%); height: 320px; perspective: 900px; outline-offset: 4px; }
+.flip { width: min(260px, 100%); height: 320px; perspective: 900px; outline-offset: 4px; display: block; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.flip-name { font-size: 1.17rem; }
 .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
-.flip:hover .flip-inner, .flip:focus-visible .flip-inner { transform: rotateY(180deg); }
+.flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+@media (hover: hover) { .flip:hover .flip-inner { transform: rotateY(180deg); } .flip.is-flipped:hover .flip-inner { transform: none; } }
 .flip-face {
   position: absolute; inset: 0; backface-visibility: hidden; border-radius: 28px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
@@ -13,7 +15,6 @@
 .flip-front { background: color-mix(in srgb, var(--sky) 30%, #fff); }
 .flip:nth-child(2) .flip-front { background: color-mix(in srgb, var(--cream) 45%, #fff); }
 .flip-back { background: color-mix(in srgb, var(--lavender) 35%, #fff); transform: rotateY(180deg); }
-.flip h3, .flip p { margin: 0; }
 .cat-badge {
   width: 140px; height: 140px; border-radius: 50%; background: var(--cat); border: 6px solid #fff;
   display: grid; place-items: center; font-size: 4rem; font-weight: 700; color: #fff; position: relative;
