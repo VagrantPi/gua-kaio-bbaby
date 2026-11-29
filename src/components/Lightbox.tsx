@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
+import { preload } from 'react-dom'
 import { useGSAP } from '@gsap/react'
 import { Draggable, Flip, gsap } from '../lib/gsap'
 import { useMotionTier } from '../hooks/useMotionTier'
@@ -35,6 +36,11 @@ export function Lightbox({ photos, index, onIndex, onClose }: Props) {
   const dragging = useRef(false)
   const draggedAt = useRef(0)
   const { w, h } = photo.picture.img
+
+  // 先載好前後兩張，滑過去時通常已經在快取裡
+  if (many) {
+    for (const d of [-1, 1]) preload(srcAtWidth(photos[(index + d + photos.length) % photos.length], 1600), { as: 'image' })
+  }
 
   const go = (d: 1 | -1) => {
     if (!many) return
@@ -177,7 +183,8 @@ export function Lightbox({ photos, index, onIndex, onClose }: Props) {
         style={{ '--ratio': w / h } as CSSProperties}
       >
         <div ref={cardRef} className="lightbox-card">
-          <img className="lightbox-img" src={srcAtWidth(photo, 1600)} width={w} height={h} alt="" draggable={false} />
+          {/* key：換照片就換新的 img；沿用舊的會在新圖載入前一直顯示上一張 */}
+          <img key={photo.name} className="lightbox-img" src={srcAtWidth(photo, 1600)} width={w} height={h} alt="" draggable={false} />
           <span className="lightbox-shine" aria-hidden="true" />
         </div>
       </div>

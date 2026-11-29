@@ -146,6 +146,22 @@ describe('Lightbox 切換照片', () => {
     expect(shownSrc()).toBe('/p0-1600.webp')
   })
 
+  it('換照片時換一個新的 img，不會在新圖載入前顯示上一張', () => {
+    render(<PhotoWall photos={many.slice(0, 3)} />)
+    fireEvent.click(screen.getAllByRole('button', { name: /放大第/ })[0])
+    const before = screen.getByRole('dialog').querySelector('.lightbox-img')
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'ArrowRight' })
+    expect(screen.getByRole('dialog').querySelector('.lightbox-img')).not.toBe(before)
+  })
+
+  it('預先載入前後兩張大圖', () => {
+    render(<PhotoWall photos={many.slice(0, 3)} />)
+    fireEvent.click(screen.getAllByRole('button', { name: /放大第/ })[0])
+    for (const src of ['/p1-1600.webp', '/p2-1600.webp']) {
+      expect(document.head.querySelector(`link[rel="preload"][href="${src}"]`)).not.toBeNull()
+    }
+  })
+
   it('只有一張照片時沒有上一張／下一張', () => {
     render(<PhotoWall photos={many.slice(0, 1)} />)
     fireEvent.click(screen.getByRole('button', { name: /放大第/ }))
