@@ -1,5 +1,7 @@
+import { useEffect, useRef, type RefObject } from 'react'
 import type { MotionTier } from '../lib/motionTier'
 import type { Photo } from '../lib/photos'
+import type { Tilt } from '../lib/tilt'
 
 // 毛線球與小魚乾的 CSS 版小物（裝飾用）
 const BITS = [
@@ -11,7 +13,31 @@ const BITS = [
   { kind: 'yarn', color: 'var(--lavender)', x: '70%', y: '8%', s: 28 },
 ]
 
-export function Hero2D({ photos, tier }: { photos: Photo[]; tier: MotionTier }) {
+type Props = { photos: Photo[]; tier: MotionTier; tilt?: RefObject<Tilt | null> }
+
+export function Hero2D({ photos, tier, tilt }: Props) {
+  const cardsRef = useRef<HTMLDivElement>(null)
+
+  // 手機陀螺儀：照片卡跟著傾斜（平滑跟隨，避免感測器抖動）
+  useEffect(() => {
+    if (!tilt) return
+    let id = 0
+    let x = 0
+    let y = 0
+    const loop = () => {
+      const t = tilt.current
+      const el = cardsRef.current
+      if (t && el) {
+        x += (t.x - x) * 0.1
+        y += (t.y - y) * 0.1
+        el.style.transform = `translate3d(${x * 16}px, ${y * 12}px, 0) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`
+      }
+      id = requestAnimationFrame(loop)
+    }
+    id = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(id)
+  }, [tilt])
+
   return (
     <div className={`hero2d ${tier === 'reduced' ? '' : 'hero2d--float'}`}>
       {BITS.map((b, i) => (
@@ -22,7 +48,7 @@ export function Hero2D({ photos, tier }: { photos: Photo[]; tier: MotionTier }) 
           style={{ left: b.x, top: b.y, width: b.s, height: b.s, background: b.color, animationDelay: `${i * -0.7}s` }}
         />
       ))}
-      <div className="hero2d-cards">
+      <div className="hero2d-cards" ref={cardsRef}>
         {photos.map((p, i) => (
           <picture key={p.name} className={`hero-card hero-card--${i}`}>
             <source type="image/webp" srcSet={p.picture.sources.webp} sizes="(max-width: 600px) 42vw, 300px" />

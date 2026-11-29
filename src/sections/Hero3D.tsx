@@ -1,8 +1,9 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Float, Image, RoundedBox } from '@react-three/drei'
 import { MathUtils, type Group } from 'three'
 import { srcAtWidth, type Photo } from '../lib/photos'
+import type { Tilt } from '../lib/tilt'
 
 // 同 theme.css token（three 讀不到 CSS 變數）
 const PINK = '#FF8FB1'
@@ -87,7 +88,9 @@ function layout(photos: Photo[], vw: number, vh: number) {
   return { pos, fit: Math.min(1, (vw * 0.92) / (maxW + 0.6), (vh * 0.66) / (CARD_H * 2)) }
 }
 
-function Scene({ photos, onReady }: { photos: Photo[]; onReady: (ready: boolean) => void }) {
+type SceneProps = { photos: Photo[]; onReady: (ready: boolean) => void; tilt: RefObject<Tilt | null> }
+
+function Scene({ photos, onReady, tilt }: SceneProps) {
   const group = useRef<Group>(null)
   const { viewport } = useThree()
   // Scene 只在貼圖都載入（Suspense 解除）後才掛上，此時通知外層把 2D 版撤掉
@@ -96,9 +99,13 @@ function Scene({ photos, onReady }: { photos: Photo[]; onReady: (ready: boolean)
   useFrame(({ pointer }) => {
     const g = group.current
     if (!g) return
-    g.rotation.y = MathUtils.lerp(g.rotation.y, pointer.x * 0.25, 0.06)
-    g.rotation.x = MathUtils.lerp(g.rotation.x, -pointer.y * 0.15, 0.06)
-    g.position.x = MathUtils.lerp(g.position.x, pointer.x * 0.2, 0.06)
+    // 手機有陀螺儀就跟著傾斜，否則跟滑鼠
+    const t = tilt.current
+    const x = t ? t.x : pointer.x
+    const y = t ? -t.y : pointer.y
+    g.rotation.y = MathUtils.lerp(g.rotation.y, x * 0.25, 0.06)
+    g.rotation.x = MathUtils.lerp(g.rotation.x, -y * 0.15, 0.06)
+    g.position.x = MathUtils.lerp(g.position.x, x * 0.2, 0.06)
   })
   return (
     <group ref={group} scale={fit}>
@@ -112,7 +119,7 @@ function Scene({ photos, onReady }: { photos: Photo[]; onReady: (ready: boolean)
   )
 }
 
-export default function Hero3D({ photos, onReady }: { photos: Photo[]; onReady: (ready: boolean) => void }) {
+export default function Hero3D({ photos, onReady, tilt }: SceneProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(true)
   // 開場捲出視窗後停止渲染，省 GPU
@@ -128,7 +135,7 @@ export default function Hero3D({ photos, onReady }: { photos: Photo[]; onReady: 
         <directionalLight position={[3, 4, 5]} intensity={1.6} />
         <directionalLight position={[-4, -2, 2]} intensity={0.5} color={LAVENDER} />
         <Suspense fallback={null}>
-          <Scene photos={photos} onReady={onReady} />
+          <Scene photos={photos} onReady={onReady} tilt={tilt} />
         </Suspense>
       </Canvas>
     </div>
