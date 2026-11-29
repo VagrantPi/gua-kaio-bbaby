@@ -137,3 +137,10 @@
   .hero-card--0 { margin: 0 3rem 0 0; }
   .hero-card--1 { margin: -2.5rem 0 0 3rem; }
 }
+
+/* 逗貓棒游標（只有滑鼠裝置） */
+@media (hover: hover) {
+  .hero3d {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M4 4 L30 30' stroke='%23b07a4a' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M30 30 q6 2 8 8 M30 30 q2 6 8 6 M30 30 q7 -1 9 3' stroke='%23ff6f9c' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='31' cy='31' r='3' fill='%23ffe38a'/%3E%3C/svg%3E") 4 4, pointer;
+  }
+}
