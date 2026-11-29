@@ -8,11 +8,10 @@ const key = (catId: string) => `pets:${catId}`
 export function readPets(catId: string): number {
   try {
     const n = Number(localStorage.getItem(key(catId)))
-    if (Number.isFinite(n) && n > 0) return Math.max(n, memory.get(catId) ?? 0)
+    return Number.isFinite(n) && n > 0 ? n : 0
   } catch {
-    // 讀不到就用記憶體裡的
+    return memory.get(catId) ?? 0 // 讀不到 localStorage 就用記憶體裡的
   }
-  return memory.get(catId) ?? 0
 }
 
 export function addPet(catId: string): number {

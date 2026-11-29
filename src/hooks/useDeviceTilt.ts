@@ -8,16 +8,6 @@ function permissionApi(): RequestPermission | undefined {
   return (DeviceOrientationEvent as unknown as { requestPermission?: RequestPermission }).requestPermission
 }
 
-/** 給 ?tilt-debug 診斷面板看的狀態 */
-export type TiltStatus = {
-  api: boolean
-  touch: boolean
-  permission: 'not-asked' | 'granted' | 'denied' | 'error'
-  events: number
-  beta: number | null
-  gamma: number | null
-}
-
 /**
  * 手機陀螺儀傾斜量（-1..1）。桌面沒有事件時 tilt.current 保持 null，呼叫端改用滑鼠。
  *
@@ -26,36 +16,29 @@ export type TiltStatus = {
  */
 export function useDeviceTilt(enabled: boolean) {
   const tilt = useRef<Tilt | null>(null)
-  const status = useRef<TiltStatus>({ api: false, touch: false, permission: 'not-asked', events: 0, beta: null, gamma: null })
 
   useEffect(() => {
     if (!enabled) return
-    const s = status.current
     let base: number | undefined
+    let receiving = false
     const onOrientation = (e: DeviceOrientationEvent) => {
       if (e.beta == null || e.gamma == null) return
       // 基準角度很慢地（約 15 秒）跟上手機目前的拿法：前後傾斜看得到效果，換姿勢久了也會自己回正
       base = base === undefined ? e.beta : base + (e.beta - base) * 0.001
       tilt.current = orientationToTilt(e.beta, e.gamma, base)
-      s.events++
-      s.beta = e.beta
-      s.gamma = e.gamma
+      receiving = true
     }
     window.addEventListener('deviceorientation', onOrientation)
 
     const request = permissionApi()
     // 桌面 Safari / Chrome 也有 requestPermission，但沒有陀螺儀；只在觸控裝置問
-    s.touch = window.matchMedia('(pointer: coarse)').matches
-    s.api = !!request
+    const touch = window.matchMedia('(pointer: coarse)').matches
     const onFirstTap = () => {
       window.removeEventListener('touchend', onFirstTap)
       window.removeEventListener('click', onFirstTap)
-      if (s.events > 0) return // 已經有資料就不用問
-      request!()
-        .then((r) => (s.permission = r))
-        .catch(() => (s.permission = 'error'))
+      if (!receiving) request!().catch(() => {}) // 已經有資料就不用問
     }
-    if (request && s.touch) {
+    if (request && touch) {
       window.addEventListener('touchend', onFirstTap)
       window.addEventListener('click', onFirstTap)
     }
@@ -68,5 +51,5 @@ export function useDeviceTilt(enabled: boolean) {
     }
   }, [enabled])
 
-  return { tilt, status }
+  return { tilt }
 }

@@ -1,7 +1,6 @@
 import { Component, lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap, SplitText } from '../lib/gsap'
-import { TiltDebug } from '../components/TiltDebug'
 import { useDeviceTilt } from '../hooks/useDeviceTilt'
 import { createTapCounter, MEOW_EVENT } from '../lib/easterEgg'
 import { useMotionTier } from '../hooks/useMotionTier'
@@ -11,8 +10,6 @@ import { Hero2D } from './Hero2D'
 import './hero.css'
 
 const Hero3D = lazy(() => import('./Hero3D'))
-
-const SHOW_TILT_DEBUG = new URLSearchParams(location.search).has('tilt-debug')
 
 const HERO_PHOTOS =['1000012824.jpg', '1000012838.jpg'] // 呱呱、糕糕
 
@@ -69,7 +66,7 @@ export function Hero({ cats, photos }: { cats: Cat[]; photos: Photo[] }) {
   )
 
   const motion = tier !== 'reduced'
-  const { tilt, status } = useDeviceTilt(motion)
+  const { tilt } = useDeviceTilt(motion)
   const flat = <Hero2D photos={heroPhotos} tier={tier} tilt={motion ? tilt : undefined} />
 
   return (
@@ -88,7 +85,6 @@ export function Hero({ cats, photos }: { cats: Cat[]; photos: Photo[] }) {
           {a?.name ?? '呱呱'} &amp; {b?.name ?? '糕糕'}的日常
         </h1>
       </div>
-      {SHOW_TILT_DEBUG && <TiltDebug tier={tier} tilt={tilt} status={status} />}
       <div className="hero-scroll" aria-hidden="true">
         往下看看 ↓
       </div>

@@ -7,7 +7,8 @@ import './sections.css'
 
 const MOVE_IS_PET_PX = 8 // 按住後移動超過這個距離，就不算點擊翻面
 
-type Stroke = { x: number; y: number; dist: number; moved: boolean }
+// hover：桌面滑鼠沒按住、只是在徽章上來回移動
+type Stroke = { x: number; y: number; dist: number; moved: boolean; hover: boolean }
 
 export function MeetUs({ cats }: { cats: Cat[] }) {
   const tier = useMotionTier()
@@ -26,11 +27,16 @@ export function MeetUs({ cats }: { cats: Cat[] }) {
   }
 
   const onDown = (e: PointerEvent) => {
-    stroke.current = { x: e.clientX, y: e.clientY, dist: 0, moved: false }
+    stroke.current = { x: e.clientX, y: e.clientY, dist: 0, moved: false, hover: false }
     skipClick.current = false
+    // 按住後就算滑出徽章（摸的時候徽章還會晃）也繼續算，直到放開
+    e.currentTarget.setPointerCapture?.(e.pointerId)
   }
 
   const onMove = (id: string) => (e: PointerEvent) => {
+    if (!stroke.current && e.pointerType === 'mouse' && e.buttons === 0) {
+      stroke.current = { x: e.clientX, y: e.clientY, dist: 0, moved: false, hover: true }
+    }
     const s = stroke.current
     if (!s) return
     s.dist += Math.hypot(e.clientX - s.x, e.clientY - s.y)
@@ -48,9 +54,15 @@ export function MeetUs({ cats }: { cats: Cat[] }) {
   }
 
   const onUp = () => {
-    if (stroke.current?.moved) skipClick.current = true // 摸完放開時不要順便翻面
+    const s = stroke.current
+    if (s?.moved && !s.hover) skipClick.current = true // 按住摸完放開時不要順便翻面
     stroke.current = null
     setPetting(null)
+  }
+
+  // 只有懸停摸摸在離開徽章時結束；按住的那種由 pointer capture 撐到放開
+  const onLeave = () => {
+    if (stroke.current?.hover) onUp()
   }
 
   return (
@@ -74,7 +86,7 @@ export function MeetUs({ cats }: { cats: Cat[] }) {
                     onPointerMove={onMove(c.id)}
                     onPointerUp={onUp}
                     onPointerCancel={onUp}
-                    onPointerLeave={onUp}
+                    onPointerLeave={onLeave}
                   >
                     {c.name.charAt(0)}
                   </span>

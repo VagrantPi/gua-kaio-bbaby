@@ -39,12 +39,11 @@ describe('useDeviceTilt', () => {
   it('有授權 API 的觸控裝置：第一次點畫面自動問一次，之後不再問', async () => {
     asTouchDevice()
     const requestPermission = withPermissionApi('granted')
-    const { result } = renderHook(() => useDeviceTilt(true))
+    renderHook(() => useDeviceTilt(true))
     expect(requestPermission).not.toHaveBeenCalled()
     await act(async () => void window.dispatchEvent(new Event('touchend')))
     await act(async () => void window.dispatchEvent(new Event('click')))
     expect(requestPermission).toHaveBeenCalledOnce()
-    expect(result.current.status.current.permission).toBe('granted')
   })
 
   it('已經收到陀螺儀資料就不用問', async () => {
