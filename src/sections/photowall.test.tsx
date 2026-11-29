@@ -4,7 +4,8 @@ import { PhotoWall } from './PhotoWall'
 import { burstConfetti } from '../effects/Confetti'
 import { loadPhotos, type Photo } from '../lib/photos'
 
-vi.mock('../hooks/useMotionTier', () => ({ useMotionTier: () => 'full' }))
+const motion = vi.hoisted(() => ({ tier: 'full' }))
+vi.mock('../hooks/useMotionTier', () => ({ useMotionTier: () => motion.tier }))
 
 const photo = (i: number): Photo => ({
   name: `p${i}.jpg`,
@@ -34,6 +35,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  motion.tier = 'full'
   globalThis.IntersectionObserver = OriginalIO
   vi.useRealTimers()
   document.querySelectorAll('.confetti').forEach((n) => n.remove())
@@ -65,6 +67,38 @@ describe('PhotoWall', () => {
     expect(container.querySelector('source')?.getAttribute('srcset')).toContain('480w')
     fireSentinel()
     expect(container.querySelectorAll('.wall img')).toHaveLength(25)
+  })
+})
+
+describe('拍立得照片堆', () => {
+  it('切換亂丟／排整齊，亂丟時照片變成可拖的拍立得', () => {
+    const { container } = render(<PhotoWall photos={many.slice(0, 3)} />)
+    const toggle = screen.getByRole('button', { name: '亂丟' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(toggle)
+    expect(container.querySelector('.wall')).toHaveClass('wall--pile')
+    expect(screen.getByRole('button', { name: '排整齊' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: '排整齊' }))
+    expect(container.querySelector('.wall')).not.toHaveClass('wall--pile')
+  })
+
+  it('亂丟時點照片仍開大圖', () => {
+    render(<PhotoWall photos={many.slice(0, 3)} />)
+    fireEvent.click(screen.getByRole('button', { name: '亂丟' }))
+    fireEvent.click(screen.getAllByRole('button', { name: /放大第/ })[0])
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('亂丟時不再自動載入下一批', () => {
+    const { container } = render(<PhotoWall photos={many} />)
+    fireEvent.click(screen.getByRole('button', { name: '亂丟' }))
+    expect(container.querySelector('.wall-sentinel')).toBeNull()
+  })
+
+  it('reduced 動態等級沒有切換鈕', () => {
+    motion.tier = 'reduced'
+    render(<PhotoWall photos={many.slice(0, 3)} />)
+    expect(screen.queryByRole('button', { name: '亂丟' })).toBeNull()
   })
 })
 

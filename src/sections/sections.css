@@ -188,10 +188,33 @@
 .wall-item:nth-child(5n + 4) { --c: var(--cream); rotate: 1.6deg; }
 .wall-item:nth-child(5n) { --c: var(--lavender); rotate: -1deg; }
 .wall-item:focus-visible { outline: 4px solid var(--sky-deep); outline-offset: 3px; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .wall:not(.wall--reduced) .wall-item:hover { translate: 0 -5px; rotate: 0deg; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .wall:not(.wall--reduced, .wall--pile) .wall-item:hover { translate: 0 -5px; rotate: 0deg; } }
 .wall-item img { display: block; width: 100%; height: auto; border-radius: 15px; background: color-mix(in srgb, var(--cream) 35%, #fff); }
 .wall--reduced .wall-item { animation: reveal-fade 0.6s both; transition: none; }
 .wall-sentinel { height: 1px; }
+
+/* 拍立得照片堆：照片散在桌面上，可拖可甩 */
+.wall-tools { display: flex; justify-content: center; margin: -1rem 0 1.4rem; }
+.wall-toggle {
+  padding: 0.45em 1.3em; border: 3px solid var(--accent); border-radius: 999px;
+  background: #fff; color: var(--deep); font: 700 1rem/1.2 var(--font);
+  box-shadow: 0 4px 0 var(--accent); cursor: pointer;
+}
+.wall-toggle[aria-pressed='true'] { background: var(--accent); color: #fff; box-shadow: 0 4px 0 var(--deep); }
+.wall-toggle:focus-visible { outline: 3px solid var(--sky-deep); outline-offset: 3px; }
+.wall--pile {
+  position: relative; columns: auto; height: min(70svh, 640px);
+  border: 3px dashed var(--accent); border-radius: 28px;
+  background: color-mix(in srgb, var(--cream) 30%, #fff);
+}
+.wall--pile .wall-item {
+  position: absolute; left: 0; top: 0; margin: 0;
+  width: clamp(110px, 30%, 210px); padding: 7px 7px 28px; border-radius: 4px;
+  background: #fff; box-shadow: 0 6px 18px rgb(58 42 64 / 0.22);
+  rotate: none; translate: none; transition: none; cursor: grab;
+}
+.wall--pile .wall-item:active { cursor: grabbing; }
+.wall--pile .wall-item img { border-radius: 2px; pointer-events: none; }
 @media (max-width: 560px) {
   .wall { columns: 2; column-gap: 0.7rem; }
   .wall-item { margin-bottom: 0.7rem; padding: 5px; border-radius: 16px; }

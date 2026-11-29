@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
-import { gsap, ScrollTrigger } from '../lib/gsap'
+import { Draggable, Flip, gsap, ScrollTrigger } from '../lib/gsap'
 import { useMotionTier } from '../hooks/useMotionTier'
 import { paginate, type Photo } from '../lib/photos'
 import { Lightbox } from '../components/Lightbox'
 import { burstConfetti } from '../effects/Confetti'
+import { scatter } from '../lib/scatter'
 import './sections.css'
 
 const BATCH = 20
@@ -13,6 +14,8 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
   const tier = useMotionTier()
   const [page, setPage] = useState(0)
   const [open, setOpen] = useState<Photo | null>(null)
+  const [pile, setPile] = useState(false)
+  const flipFrom = useRef<Flip.FlipState | null>(null)
   const wallRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const shown = paginate(photos, page, BATCH)
@@ -53,6 +56,47 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
     { scope: wallRef, dependencies: [page, tier] },
   )
 
+  // 切換前先記下每張的位置，渲染完再從那裡飛過去
+  const togglePile = () => {
+    const items = gsap.utils.toArray<HTMLElement>('.wall-item', wallRef.current)
+    // 還沒捲到、飛入動畫沒播的照片直接跳到定位，免得卡在透明狀態
+    for (const t of gsap.getTweensOf(items)) {
+      t.progress(1) // 先跳到結尾再砍：ScrollTrigger.kill() 會連動畫一起砍掉
+      t.scrollTrigger?.kill()
+      t.kill()
+    }
+    flipFrom.current = Flip.getState(items)
+    setPile((v) => !v)
+  }
+
+  useGSAP(
+    () => {
+      const wall = wallRef.current
+      const from = flipFrom.current
+      if (!wall || !from) return
+      flipFrom.current = null
+      const items = gsap.utils.toArray<HTMLElement>('.wall-item', wall)
+      if (pile) {
+        const sizes = items.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight }))
+        const spots = scatter(sizes, wall.clientWidth, wall.clientHeight)
+        items.forEach((el, i) => gsap.set(el, spots[i]))
+        // 按鈕預設被 Draggable 當成「可點元素」而不給拖，要關掉；沒拖動的點一下仍會觸發 onClick
+        Draggable.create(items, { type: 'x,y', bounds: wall, inertia: true, minimumMovement: 6, clickableTest: () => false })
+      } else {
+        for (const el of items) {
+          Draggable.get(el)?.kill()
+          gsap.set(el, { clearProps: 'all' })
+          el.style.transition = 'none' // 關掉 CSS 過渡，才讀得到歪斜的終值，不是過渡中的角度
+          // 回到 CSS 原本的歪斜角度；Flip 會把它當成終點，飛回來時就是歪的
+          const tilt = getComputedStyle(el).rotate
+          gsap.set(el, { rotation: tilt === 'none' ? 0 : tilt })
+        }
+      }
+      Flip.from(from, { duration: 0.7, ease: 'back.out(1.2)', stagger: 0.03 })
+    },
+    { scope: wallRef, dependencies: [pile] },
+  )
+
   const openPhoto = (p: Photo, el: HTMLElement) => {
     const r = el.getBoundingClientRect()
     if (tier !== 'reduced') burstConfetti(r.left + r.width / 2, r.top + r.height / 2)
@@ -62,7 +106,14 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
   return (
     <section className="section photo-wall" aria-label="照片牆">
       <h2 className="section-title">照片牆</h2>
-      <div className={`wall wall--${tier}`} ref={wallRef}>
+      {tier !== 'reduced' && (
+        <div className="wall-tools">
+          <button type="button" className="wall-toggle" aria-pressed={pile} onClick={togglePile}>
+            {pile ? '排整齊' : '亂丟'}
+          </button>
+        </div>
+      )}
+      <div className={`wall wall--${tier}${pile ? ' wall--pile' : ''}`} ref={wallRef}>
         {shown.map((p, i) => (
           <button
             key={p.name}
@@ -83,7 +134,7 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
           </button>
         ))}
       </div>
-      {hasMore && <div ref={sentinelRef} className="wall-sentinel" aria-hidden="true" />}
+      {hasMore && !pile && <div ref={sentinelRef} className="wall-sentinel" aria-hidden="true" />}
       {open && <Lightbox photo={open} onClose={() => setOpen(null)} />}
     </section>
   )
