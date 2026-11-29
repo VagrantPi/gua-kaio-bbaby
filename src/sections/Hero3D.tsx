@@ -103,12 +103,14 @@ function Scene({ photos, onReady, tilt }: SceneProps) {
     if (!g) return
     // 手機有陀螺儀就跟著傾斜，否則跟滑鼠
     const t = tilt.current
+    // 陀螺儀跟快一點（手感要即時）；滑鼠維持柔和
+    const follow = t ? 0.18 : 0.06
     const x = t ? t.x : pointer.x
     const y = t ? -t.y : pointer.y
-    g.rotation.y = MathUtils.lerp(g.rotation.y, x * 0.25, 0.06)
-    g.rotation.x = MathUtils.lerp(g.rotation.x, -y * 0.25, 0.06)
-    g.position.x = MathUtils.lerp(g.position.x, x * 0.2, 0.06)
-    g.position.y = MathUtils.lerp(g.position.y, y * 0.2, 0.06)
+    g.rotation.y = MathUtils.lerp(g.rotation.y, x * 0.25, follow)
+    g.rotation.x = MathUtils.lerp(g.rotation.x, -y * 0.25, follow)
+    g.position.x = MathUtils.lerp(g.position.x, x * 0.2, follow)
+    g.position.y = MathUtils.lerp(g.position.y, y * 0.2, follow)
   })
   return (
     <group ref={group} scale={fit}>
