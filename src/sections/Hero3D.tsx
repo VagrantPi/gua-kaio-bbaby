@@ -60,12 +60,14 @@ function Trinket({ kind, color, pos, s }: Bit) {
 }
 
 const CARD_H = 2.45
+// 兩張卡片前後要拉開夠遠，轉動時才不會互相穿插（破圖）
+const CARD_GAP_Z = 0.9
 const cardW = (p: Photo) => (CARD_H * p.picture.img.w) / p.picture.img.h
 
 function Card({ photo, pos, tilt }: { photo: Photo; pos: [number, number, number]; tilt: number }) {
   const w = cardW(photo)
   return (
-    <Float speed={1.6} rotationIntensity={0.5} floatIntensity={0.9} position={pos} rotation={[0, -tilt * 2, tilt]}>
+    <Float speed={1.6} rotationIntensity={0.2} floatIntensity={0.9} position={pos} rotation={[0, -tilt * 2, tilt]}>
       <RoundedBox args={[w + 0.18, CARD_H + 0.18, 0.06]} radius={0.03} smoothness={4} position={[0, 0, -0.04]}>
         <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.35} roughness={0.6} />
       </RoundedBox>
@@ -80,10 +82,10 @@ function layout(photos: Photo[], vw: number, vh: number) {
   if (vw >= vh * 0.9) {
     const total = ws.reduce((a, b) => a + b, 0) - 0.1 * (ws.length - 1)
     const x0 = -total / 2 + (ws[0] ?? 0) / 2
-    const pos: [number, number, number][] = ws.map((w, i) => [i === 0 ? x0 : total / 2 - w / 2, -0.4, i * 0.3])
+    const pos: [number, number, number][] = ws.map((w, i) => [i === 0 ? x0 : total / 2 - w / 2, -0.4, i * CARD_GAP_Z])
     return { pos, fit: Math.min(1, vw / (total + 1.6), (vh * 0.62) / CARD_H) }
   }
-  const pos: [number, number, number][] = ws.map((_, i) => [i === 0 ? -0.3 : 0.3, i === 0 ? 0.9 : -1.45, i * 0.3])
+  const pos: [number, number, number][] = ws.map((_, i) => [i === 0 ? -0.3 : 0.3, i === 0 ? 0.9 : -1.45, i * CARD_GAP_Z])
   const maxW = Math.max(0, ...ws)
   return { pos, fit: Math.min(1, (vw * 0.92) / (maxW + 0.6), (vh * 0.66) / (CARD_H * 2)) }
 }
@@ -104,8 +106,9 @@ function Scene({ photos, onReady, tilt }: SceneProps) {
     const x = t ? t.x : pointer.x
     const y = t ? -t.y : pointer.y
     g.rotation.y = MathUtils.lerp(g.rotation.y, x * 0.25, 0.06)
-    g.rotation.x = MathUtils.lerp(g.rotation.x, -y * 0.15, 0.06)
+    g.rotation.x = MathUtils.lerp(g.rotation.x, -y * 0.25, 0.06)
     g.position.x = MathUtils.lerp(g.position.x, x * 0.2, 0.06)
+    g.position.y = MathUtils.lerp(g.position.y, y * 0.2, 0.06)
   })
   return (
     <group ref={group} scale={fit}>

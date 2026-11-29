@@ -34,8 +34,8 @@ export function useDeviceTilt(enabled: boolean) {
     let base: number | undefined
     const onOrientation = (e: DeviceOrientationEvent) => {
       if (e.beta == null || e.gamma == null) return
-      // 基準角度慢慢（約數秒）跟上手機目前的拿法，換姿勢後會自己回正
-      base = base === undefined ? e.beta : base + (e.beta - base) * 0.005
+      // 基準角度很慢地（約 15 秒）跟上手機目前的拿法：前後傾斜看得到效果，換姿勢久了也會自己回正
+      base = base === undefined ? e.beta : base + (e.beta - base) * 0.001
       tilt.current = orientationToTilt(e.beta, e.gamma, base)
       s.events++
       s.beta = e.beta

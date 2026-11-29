@@ -30,7 +30,7 @@ export function Hero2D({ photos, tier, tilt }: Props) {
       if (t && el) {
         x += (t.x - x) * 0.1
         y += (t.y - y) * 0.1
-        el.style.transform = `translate3d(${x * 16}px, ${y * 12}px, 0) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`
+        el.style.transform = `translate3d(${x * 16}px, ${y * 16}px, 0) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`
       }
       id = requestAnimationFrame(loop)
     }
