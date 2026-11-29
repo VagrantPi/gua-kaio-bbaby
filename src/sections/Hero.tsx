@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap, SplitText } from '../lib/gsap'
+import { TiltDebug } from '../components/TiltDebug'
 import { useDeviceTilt } from '../hooks/useDeviceTilt'
 import { useMotionTier } from '../hooks/useMotionTier'
 import type { Cat } from '../lib/content'
@@ -10,7 +11,9 @@ import './hero.css'
 
 const Hero3D = lazy(() => import('./Hero3D'))
 
-const HERO_PHOTOS = ['1000012824.jpg', '1000012838.jpg'] // 呱呱、糕糕
+const SHOW_TILT_DEBUG = new URLSearchParams(location.search).has('tilt-debug')
+
+const HERO_PHOTOS =['1000012824.jpg', '1000012838.jpg'] // 呱呱、糕糕
 
 function pickHeroPhotos(photos: Photo[]): Photo[] {
   const picked = HERO_PHOTOS.map((n) => photos.find((p) => p.name === n))
@@ -60,7 +63,7 @@ export function Hero({ cats, photos }: { cats: Cat[]; photos: Photo[] }) {
   )
 
   const motion = tier !== 'reduced'
-  const { tilt, ask } = useDeviceTilt(motion)
+  const { tilt, status } = useDeviceTilt(motion)
   const flat = <Hero2D photos={heroPhotos} tier={tier} tilt={motion ? tilt : undefined} />
 
   return (
@@ -79,12 +82,7 @@ export function Hero({ cats, photos }: { cats: Cat[]; photos: Photo[] }) {
           {a?.name ?? '呱呱'} &amp; {b?.name ?? '糕糕'}的日常
         </h1>
       </div>
-      {/* 只有 iPhone 需要先點一下授權陀螺儀；Android 與桌面不會出現 */}
-      {ask && (
-        <button type="button" className="hero-tilt" onClick={ask}>
-          📱 點我，搖搖手機看看
-        </button>
-      )}
+      {SHOW_TILT_DEBUG && <TiltDebug tier={tier} tilt={tilt} status={status} />}
       <div className="hero-scroll" aria-hidden="true">
         往下看看 ↓
       </div>
