@@ -13,7 +13,7 @@ const BATCH = 20
 export function PhotoWall({ photos }: { photos: Photo[] }) {
   const tier = useMotionTier()
   const [page, setPage] = useState(0)
-  const [open, setOpen] = useState<Photo | null>(null)
+  const [open, setOpen] = useState<number | null>(null)
   const [pile, setPile] = useState(false)
   const flipFrom = useRef<Flip.FlipState | null>(null)
   const wallRef = useRef<HTMLDivElement>(null)
@@ -97,10 +97,10 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
     { scope: wallRef, dependencies: [pile] },
   )
 
-  const openPhoto = (p: Photo, el: HTMLElement) => {
+  const openPhoto = (i: number, el: HTMLElement) => {
     const r = el.getBoundingClientRect()
     if (tier !== 'reduced') burstConfetti(r.left + r.width / 2, r.top + r.height / 2)
-    setOpen(p)
+    setOpen(i)
   }
 
   return (
@@ -121,7 +121,7 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
             className="wall-item"
             data-photo={p.name}
             aria-label={`放大第 ${i + 1} 張照片`}
-            onClick={(e) => openPhoto(p, e.currentTarget)}
+            onClick={(e) => openPhoto(i, e.currentTarget)}
           >
             <picture>
               <source
@@ -135,7 +135,7 @@ export function PhotoWall({ photos }: { photos: Photo[] }) {
         ))}
       </div>
       {hasMore && !pile && <div ref={sentinelRef} className="wall-sentinel" aria-hidden="true" />}
-      {open && <Lightbox photo={open} onClose={() => setOpen(null)} />}
+      {open !== null && <Lightbox photos={shown} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
     </section>
   )
 }

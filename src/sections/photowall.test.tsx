@@ -129,6 +129,53 @@ describe('Lightbox', () => {
   })
 })
 
+describe('Lightbox 切換照片', () => {
+  const shownSrc = () => screen.getByRole('dialog').querySelector('.lightbox-img')!.getAttribute('src')
+
+  it('左右方向鍵與按鈕切換照片，頭尾循環', () => {
+    render(<PhotoWall photos={many.slice(0, 3)} />)
+    fireEvent.click(screen.getAllByRole('button', { name: /放大第/ })[1])
+    const dialog = screen.getByRole('dialog')
+    fireEvent.keyDown(dialog, { key: 'ArrowRight' })
+    expect(shownSrc()).toBe('/p2-1600.webp')
+    fireEvent.keyDown(dialog, { key: 'ArrowRight' })
+    expect(shownSrc()).toBe('/p0-1600.webp')
+    fireEvent.click(screen.getByRole('button', { name: '上一張' }))
+    expect(shownSrc()).toBe('/p2-1600.webp')
+    fireEvent.click(screen.getByRole('button', { name: '下一張' }))
+    expect(shownSrc()).toBe('/p0-1600.webp')
+  })
+
+  it('只有一張照片時沒有上一張／下一張', () => {
+    render(<PhotoWall photos={many.slice(0, 1)} />)
+    fireEvent.click(screen.getByRole('button', { name: /放大第/ }))
+    expect(screen.queryByRole('button', { name: '下一張' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '上一張' })).toBeNull()
+  })
+
+  it('Tab 只在對話框的按鈕間循環', () => {
+    render(<PhotoWall photos={many.slice(0, 3)} />)
+    fireEvent.click(screen.getAllByRole('button', { name: /放大第/ })[0])
+    const dialog = screen.getByRole('dialog')
+    const seen = new Set<string>()
+    for (let i = 0; i < 4; i++) {
+      fireEvent.keyDown(document.activeElement!, { key: 'Tab' })
+      expect(dialog).toContainElement(document.activeElement as HTMLElement)
+      seen.add(document.activeElement!.getAttribute('aria-label')!)
+    }
+    expect(seen).toEqual(new Set(['上一張', '下一張', '關閉大圖']))
+  })
+
+  it('換過照片後關閉，焦點回到目前那張的縮圖', () => {
+    render(<PhotoWall photos={many.slice(0, 3)} />)
+    const thumbs = screen.getAllByRole('button', { name: /放大第/ })
+    fireEvent.click(thumbs[0])
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'ArrowRight' })
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(document.activeElement).toBe(thumbs[1])
+  })
+})
+
 describe('burstConfetti', () => {
   it('加入約 30 顆粒子，1.5 秒後移除', () => {
     vi.useFakeTimers()
