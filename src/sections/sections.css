@@ -116,6 +116,19 @@
 .cat-badge::before { left: 6px; rotate: -18deg; }
 .cat-badge::after { right: 6px; rotate: 18deg; scale: -1 1; }
 
+/* 摸摸貓咪：左右滑算摸，上下滑仍可捲動頁面 */
+.cat-badge { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.is-petting .cat-badge {
+  cursor: grabbing;
+  animation: pet-wiggle 0.35s ease-in-out infinite;
+  /* 害羞腮紅 */
+  background:
+    radial-gradient(circle at 24% 66%, rgb(255 111 156 / 0.75) 0 11%, transparent 12%),
+    radial-gradient(circle at 76% 66%, rgb(255 111 156 / 0.75) 0 11%, transparent 12%),
+    var(--cat);
+}
+@keyframes pet-wiggle { 50% { rotate: 6deg; scale: 1.05; } }
+
 /* ---------- 日記、里程碑 ---------- */
 .timeline, .milestone-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
 .timeline { border-left: 5px dotted var(--pink); padding-left: 1.25rem; }
@@ -156,6 +169,7 @@
   .empty-paw { animation: none; }
   .flip, .flip-inner { transition: none; }
   .flip:hover { translate: none; rotate: none; }
+  .is-petting .cat-badge { animation: none; }
 }
 
 /* ---------- 照片牆：彩色相框、微微歪斜 ---------- */

@@ -45,3 +45,25 @@ export function burstConfetti(x: number, y: number): void {
     box.remove()
   }, LIFE_MS)
 }
+
+// 摸摸貓咪時從 (x, y) 往上飄一顆小愛心；減少動態時不飄
+export function floatHeart(x: number, y: number): void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const el = document.createElement('span')
+  el.className = 'confetti confetti-heart pet-heart'
+  el.setAttribute('aria-hidden', 'true')
+  el.textContent = '♥'
+  el.style.color = COLORS[Math.floor(Math.random() * COLORS.length)]
+  el.style.left = `${x}px`
+  el.style.top = `${y}px`
+  document.body.append(el)
+  gsap.to(el, {
+    y: -70,
+    x: gsap.utils.random(-24, 24),
+    scale: 1.4,
+    opacity: 0,
+    duration: 0.9,
+    ease: 'power1.out',
+    onComplete: () => el.remove(),
+  })
+}

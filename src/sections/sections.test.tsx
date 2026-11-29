@@ -26,6 +26,29 @@ describe('sections', () => {
     ])
   })
 
+  it('在徽章上按住滑動算摸摸，會計數且不翻面', () => {
+    localStorage.clear()
+    const { container } = render(<MeetUs cats={cats} />)
+    const btn = container.querySelector('button.flip')!
+    const badge = container.querySelector('.cat-badge')!
+    fireEvent.pointerDown(badge, { clientX: 0, clientY: 0 })
+    for (const x of [50, 100, 150]) fireEvent.pointerMove(badge, { clientX: x, clientY: 0 })
+    fireEvent.pointerUp(badge, { clientX: 150, clientY: 0 })
+    fireEvent.click(btn)
+    expect(container).toHaveTextContent('呱呱被摸了 2 下')
+    expect(btn).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('在徽章上按了不動就放開，仍算點擊翻面', () => {
+    const { container } = render(<MeetUs cats={cats} />)
+    const btn = container.querySelector('button.flip')!
+    const badge = container.querySelector('.cat-badge')!
+    fireEvent.pointerDown(badge, { clientX: 0, clientY: 0 })
+    fireEvent.pointerUp(badge, { clientX: 2, clientY: 0 })
+    fireEvent.click(btn)
+    expect(btn).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('Diary 空狀態', () => {
     render(<Diary entries={[]} photos={[]} cats={cats} />)
     expect(screen.getByText(/還沒有日記/)).toBeInTheDocument()

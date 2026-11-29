@@ -5,3 +5,5 @@
 
 .morph-divider { display: flex; justify-content: center; padding: 1rem 0; }
 .morph-icon { width: 72px; height: 72px; overflow: visible; filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.06)); }
+
+.pet-heart { position: fixed; inset: auto; overflow: visible; }
