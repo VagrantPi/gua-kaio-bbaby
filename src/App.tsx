@@ -9,6 +9,7 @@ import { Diary } from './sections/Diary'
 import { Milestones } from './sections/Milestones'
 import { PhotoWall } from './sections/PhotoWall'
 import { MorphIcon } from './effects/MorphIcon'
+import { EasterEgg } from './effects/EasterEgg'
 import { useMotionTier } from './hooks/useMotionTier'
 import { useLenis } from './hooks/useLenis'
 
@@ -42,6 +43,7 @@ export default function App() {
       <Diary entries={result.diary} photos={photos} cats={result.cats} />
       <MorphIcon />
       <Milestones items={result.milestones} cats={result.cats} />
+      <EasterEgg />
     </main>
   )
 }

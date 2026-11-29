@@ -1,0 +1,63 @@
+.egg { position: fixed; inset: 0; z-index: 1100; pointer-events: none; overflow: hidden; }
+
+.egg-rain { position: absolute; inset: 0; }
+.egg-paw {
+  position: absolute; top: -48px; width: 36px; height: 36px;
+  animation: egg-fall linear forwards;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.08));
+}
+@keyframes egg-fall {
+  from { transform: translateY(0) rotate(var(--rot)); opacity: 1; }
+  85% { opacity: 1; }
+  to { transform: translateY(calc(100vh + 96px)) rotate(calc(var(--rot) * -1)); opacity: 0; }
+}
+
+/* 小貓：黑白賓士配色 */
+.egg-cat {
+  position: absolute; bottom: 12px; left: 0; width: 120px; height: 80px;
+  animation: egg-walk 3.2s linear forwards;
+}
+.egg-cat > span { position: absolute; display: block; }
+.egg-cat-body {
+  left: 18px; bottom: 16px; width: 78px; height: 42px; border-radius: 40px 40px 30px 30px;
+  background: radial-gradient(ellipse at 60% 100%, #fff 0 38%, transparent 40%), #2b2b2b;
+}
+.egg-cat-head {
+  left: 78px; bottom: 34px; width: 42px; height: 38px; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 85%, #fff 0 34%, transparent 36%), #2b2b2b;
+  animation: egg-bob 0.4s ease-in-out infinite;
+}
+.egg-cat-head::before, .egg-cat-head::after {
+  content: ''; position: absolute; top: -9px; width: 0; height: 0;
+  border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid #2b2b2b;
+}
+.egg-cat-head::before { left: 3px; rotate: -12deg; }
+.egg-cat-head::after { right: 3px; rotate: 12deg; }
+.egg-cat-eye { position: absolute; top: 14px; width: 6px; height: 7px; border-radius: 50%; background: #c9e86b; }
+.egg-cat-eye:first-child { left: 11px; }
+.egg-cat-eye:last-child { right: 11px; }
+.egg-cat-tail {
+  left: 0; bottom: 40px; width: 30px; height: 10px; border-radius: 10px; background: #2b2b2b;
+  transform-origin: right center; animation: egg-tail 0.6s ease-in-out infinite;
+}
+.egg-cat-leg { bottom: 4px; width: 10px; height: 18px; border-radius: 0 0 6px 6px; background: #fff; box-shadow: 0 0 0 2px #2b2b2b; }
+.egg-cat-leg:nth-last-child(2) { left: 30px; animation: egg-step 0.4s ease-in-out infinite; }
+.egg-cat-leg:last-child { left: 74px; animation: egg-step 0.4s ease-in-out -0.2s infinite; }
+
+@keyframes egg-walk { from { transform: translateX(-130px); } to { transform: translateX(calc(100vw + 10px)); } }
+@keyframes egg-bob { 50% { translate: 0 -3px; } }
+@keyframes egg-tail { 50% { rotate: 25deg; } }
+@keyframes egg-step { 50% { translate: 0 -5px; } }
+
+.egg-toast {
+  position: fixed; left: 50%; top: 18%; translate: -50% 0; z-index: 1101;
+  padding: 0.6rem 1.4rem; border-radius: 999px; background: #fff;
+  color: #ff6f9c; font-size: 1.6rem; font-weight: 700;
+  box-shadow: 0 5px 0 var(--pink);
+  animation: egg-pop 0.5s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes egg-pop { from { scale: 0.3; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-toast { animation: none; }
+}

@@ -3,6 +3,7 @@ import { useGSAP } from '@gsap/react'
 import { gsap, SplitText } from '../lib/gsap'
 import { TiltDebug } from '../components/TiltDebug'
 import { useDeviceTilt } from '../hooks/useDeviceTilt'
+import { createTapCounter, MEOW_EVENT } from '../lib/easterEgg'
 import { useMotionTier } from '../hooks/useMotionTier'
 import type { Cat } from '../lib/content'
 import type { Photo } from '../lib/photos'
@@ -37,6 +38,11 @@ export function Hero({ cats, photos }: { cats: Cat[]; photos: Photo[] }) {
   const heroPhotos = pickHeroPhotos(photos)
   const [a, b] = cats
   const [ready3d, setReady3d] = useState(false)
+  const titleTaps = useRef(createTapCounter())
+  // 隱藏彩蛋：標題 2 秒內連點 5 下
+  const onTitleTap = () => {
+    if (titleTaps.current(performance.now())) window.dispatchEvent(new Event(MEOW_EVENT))
+  }
 
   useGSAP(
     () => {
@@ -78,7 +84,7 @@ export function Hero({ cats, photos }: { cats: Cat[]; photos: Photo[] }) {
         </Catch3D>
       )}
       <div className="hero-overlay">
-        <h1 className="hero-title" ref={titleRef}>
+        <h1 className="hero-title" ref={titleRef} onClick={onTitleTap}>
           {a?.name ?? '呱呱'} &amp; {b?.name ?? '糕糕'}的日常
         </h1>
       </div>

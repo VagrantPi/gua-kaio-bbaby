@@ -42,6 +42,9 @@
 .hero-char {
   display: inline-block;
 }
+
+/* 標題可以點（隱藏彩蛋）；外層 overlay 不擋事件 */
+.hero-title { pointer-events: auto; cursor: default; user-select: none; -webkit-user-select: none; }
 .hero-char:nth-child(5n + 1) { color: #ff6f9c; }
 .hero-char:nth-child(5n + 2) { color: #4fbf9f; }
 .hero-char:nth-child(5n + 3) { color: #e0a800; }
