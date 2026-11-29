@@ -2,7 +2,7 @@ import { useRef, useState, type PointerEvent } from 'react'
 import { floatHeart } from '../effects/Confetti'
 import { useMotionTier } from '../hooks/useMotionTier'
 import type { Cat } from '../lib/content'
-import { addPet, PET_STEP_PX, readPets } from '../lib/pets'
+import { addPet, PET_STEP_DRAG_PX, PET_STEP_HOVER_PX, readPets } from '../lib/pets'
 import './sections.css'
 
 const MOVE_IS_PET_PX = 8 // 按住後移動超過這個距離，就不算點擊翻面
@@ -46,8 +46,9 @@ export function MeetUs({ cats }: { cats: Cat[] }) {
       s.moved = true
       setPetting(id)
     }
-    while (s.dist >= PET_STEP_PX) {
-      s.dist -= PET_STEP_PX
+    const step = s.hover ? PET_STEP_HOVER_PX : PET_STEP_DRAG_PX
+    while (s.dist >= step) {
+      s.dist -= step
       setPets((p) => ({ ...p, [id]: addPet(id) }))
       if (tier !== 'reduced') floatHeart(e.clientX, e.clientY)
     }

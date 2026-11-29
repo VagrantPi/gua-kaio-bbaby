@@ -32,7 +32,7 @@ describe('sections', () => {
     const btn = container.querySelector('button.flip')!
     const badge = container.querySelector('.cat-badge')!
     fireEvent.pointerDown(badge, { clientX: 0, clientY: 0 })
-    for (const x of [50, 100, 150]) fireEvent.pointerMove(badge, { clientX: x, clientY: 0 })
+    for (const x of [60, 120, 180]) fireEvent.pointerMove(badge, { clientX: x, clientY: 0 })
     fireEvent.pointerUp(badge, { clientX: 150, clientY: 0 })
     fireEvent.click(btn)
     expect(container).toHaveTextContent('呱呱被摸了 2 下')
@@ -46,8 +46,8 @@ describe('sections', () => {
     fireEvent.pointerDown(badge, { clientX: 0, clientY: 0, buttons: 1, pointerType: 'mouse' })
     fireEvent.pointerMove(badge, { clientX: 40, clientY: 0, buttons: 1, pointerType: 'mouse' })
     fireEvent.pointerOut(badge, { clientX: 70, clientY: 0, buttons: 1, pointerType: 'mouse', relatedTarget: document.body })
-    fireEvent.pointerMove(badge, { clientX: 160, clientY: 0, buttons: 1, pointerType: 'mouse' })
-    fireEvent.pointerUp(badge, { clientX: 160, clientY: 0, pointerType: 'mouse' })
+    fireEvent.pointerMove(badge, { clientX: 180, clientY: 0, buttons: 1, pointerType: 'mouse' })
+    fireEvent.pointerUp(badge, { clientX: 180, clientY: 0, pointerType: 'mouse' })
     expect(container).toHaveTextContent('呱呱被摸了 2 下')
   })
 
@@ -56,11 +56,19 @@ describe('sections', () => {
     const { container } = render(<MeetUs cats={cats} />)
     const btn = container.querySelector('button.flip')!
     const badge = container.querySelector('.cat-badge')!
-    for (const x of [0, 50, 0, 50, 0]) fireEvent.pointerMove(badge, { clientX: x, clientY: 0, buttons: 0, pointerType: 'mouse' })
+    for (const x of [0, 100, 0, 100, 0]) fireEvent.pointerMove(badge, { clientX: x, clientY: 0, buttons: 0, pointerType: 'mouse' })
     fireEvent.pointerOut(badge, { clientX: 0, clientY: 0, buttons: 0, pointerType: 'mouse', relatedTarget: document.body })
     expect(container).toHaveTextContent('呱呱被摸了 2 下')
     fireEvent.click(btn)
     expect(btn).toHaveAttribute('aria-pressed', 'true') // 懸停摸完再點，還是正常翻面
+  })
+
+  it('懸停時滑鼠只是經過一下，不算摸', () => {
+    localStorage.clear()
+    const { container } = render(<MeetUs cats={cats} />)
+    const badge = container.querySelector('.cat-badge')!
+    for (const x of [0, 120]) fireEvent.pointerMove(badge, { clientX: x, clientY: 0, buttons: 0, pointerType: 'mouse' })
+    expect(container).not.toHaveTextContent('被摸了')
   })
 
   it('在徽章上按了不動就放開，仍算點擊翻面', () => {

@@ -1,5 +1,7 @@
 // 每隻貓被摸幾下，只存在這台裝置的瀏覽器
-export const PET_STEP_PX = 70 // 按住滑動累積這麼多距離算摸 1 下
+// 滑動累積這麼多距離算摸 1 下：按住拖曳是刻意的動作；懸停容易誤觸，門檻放高
+export const PET_STEP_DRAG_PX = 90
+export const PET_STEP_HOVER_PX = 200
 
 const memory = new Map<string, number>() // localStorage 被擋（無痕、隱私設定）時的備援
 
